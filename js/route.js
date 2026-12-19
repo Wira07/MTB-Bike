@@ -11,26 +11,33 @@ Pacific.chapter = (p) => {
   const speed = (0.73 - (cruise * ramp) / 2) / (0.285 - ramp / 2);
   return d < ramp ? 0.27 + cruise * d + ((speed - cruise) * d * d) / (2 * ramp) : 1 - speed * (1 - p);
 };
-Pacific.rideStop = 0.207;
-// Phase starts at the mountain pass and ends when the components start separating.
+Pacific.exitX = -6060;
+Pacific.rideProgress = (phase) => 0.12 + 0.595 * phase;
+Pacific.rideStop = Pacific.rideProgress(0.055);
+// Arrival, mounting and the run out to the road are all reversible. The integral of
+// the speed ramp is flat while the shoes are planted and at the studio handoff.
 Pacific.ridePlan = (t, reduced) => {
-  const clamp = (x) => Math.min(1, Math.max(0, x));
-  const phase = clamp((t - 0.13) / 0.14);
+  const phase = Math.max(0, Math.min(1, (t - 0.13) / 0.14));
   const { ease } = Pacific;
   const interval = (a, b, c, d) => ease(a, b, phase) - ease(c, d, phase);
-  // Ramp cadence up and down without a change of velocity at either join.
-  const ramp = 0.1;
+  const run = Math.max(0, (phase - 0.19) / 0.81);
+  const ramp = 0.12;
   const f = (x) => (x < ramp ? (x * x) / (2 * ramp) : x - ramp / 2);
-  const distance = phase < 0.5 ? f(phase) / (1 - ramp) : 1 - f(1 - phase) / (1 - ramp);
+  const distance = run < 0.5 ? f(run) / (1 - ramp) : 1 - f(1 - run) / (1 - ramp);
+  const outdoor = ease(0.077, 0.12, t) - ease(0.257, 0.273, t);
   return {
     phase,
-    distance: reduced ? 0.43 : distance,
-    outdoor: ease(0.077, 0.121, t) - ease(0.257, 0.273, t),
-    rider: ease(0.096, 0.116, t) - ease(0.258, 0.268, t),
-    detail: reduced ? 0 : interval(0.21, 0.365, 0.405, 0.56),
-    pack: interval(0.405, 0.56, 0.756, 0.932),
-    cheer: reduced ? 0 : interval(0.536, 0.646, 0.764, 0.86),
-    finale: reduced ? 0 : ease(0.756, 0.915, phase),
+    distance,
+    outdoor,
+    campus: reduced ? outdoor * (1 - ease(0.23, 0.32, phase)) : phase < 0.478 ? outdoor : 0,
+    turn: reduced ? 0 : -0.83 * ease(0.365, 0.465, phase),
+    check: 1 - ease(0.047, 0.115, phase),
+    mount: ease(0.12, 0.195, phase),
+    rider: ease(0.094, 0.116, t) - ease(0.258, 0.268, t),
+    detail: reduced ? 0 : interval(0.372, 0.474, 0.507, 0.64),
+    pack: interval(0.507, 0.64, 0.775, 0.922),
+    cheer: reduced ? 0 : interval(0.61, 0.695, 0.795, 0.856),
+    finale: reduced ? 0 : ease(0.775, 0.916, phase),
   };
 };
 Pacific.createRoute = function (model) {
@@ -192,7 +199,17 @@ Pacific.createRoute = function (model) {
     requestIdleCallback(() => {
       if (!ready && !stage.classList.contains("software")) init();
     });
-  function update(alpha, dist, yaw, travel, pack = 0) {
+  let campus;
+  function prepareCampus() {
+    campus ??= Pacific.createCampus(model, surface, ground);
+    update.root = campus.root;
+  }
+  if (window.requestIdleCallback) requestIdleCallback(prepareCampus, { timeout: 1200 });
+  function update(alpha, dist, yaw, travel, pack = 0, presence = 0, turn = 0) {
+    if (presence) prepareCampus();
+    if (campus) campus.update(presence, dist, turn);
+    stage.style.setProperty("--campus", presence * (1 - ease(0, 6800, dist)));
+
     world.visible = alpha > 0 && !stage.classList.contains("software");
     sky.style.opacity = alpha;
     stage.style.setProperty("--daylight", alpha);
@@ -212,7 +229,7 @@ Pacific.createRoute = function (model) {
     }
     shadow.opacity = alpha;
     pavement.offset.x = -dist / block;
-    const widen = ease(0, 0.58, pack) * 3580;
+    const widen = ease(0, 0.58, pack) * 9500;
     floor.scale.y = 1 + widen / 6000;
     floor.position.z = 1000 - widen / 2;
     for (const { verge, n } of verges) {
@@ -220,7 +237,7 @@ Pacific.createRoute = function (model) {
       const length = block * verges.length;
       const x = n * block + dist;
       verge.position.set(x - Math.round(x / length) * length, ground, -0.1 - widen);
-      verge.visible = Math.abs(verge.position.x) < 21000;
+      verge.visible = Math.abs(verge.position.x) < 21000 && (!presence || verge.position.x - dist < -8600);
     }
   }
   return update;

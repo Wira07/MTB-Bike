@@ -144,7 +144,7 @@ Pacific.cyclingKit = function ({ V, mat, grain, put, ell, loft, wire, TAU }, tea
         ];
     const joint = arm ? 303 : 443;
     const radius = arm ? 64 : 76;
-    const count = team ? 14 : 32,
+    const count = team ? 10 : 32,
       stride = count + 1;
     const geo = new T.BufferGeometry();
     const p = new T.Float32BufferAttribute(new Float32Array(profile.length * stride * 3), 3);

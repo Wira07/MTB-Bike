@@ -1,0 +1,326 @@
+/* Both HUD layers share the stage's origin, below the transparent header. */
+.pin.overlook #ground {
+  overflow: clip;
+}
+#rideCallout,
+#rideCaption {
+  --ride-gold: #ffbf57;
+  --ride-orange: #fc5200;
+  --digits: Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+#rideCaption[hidden],
+#rideCallout[hidden] {
+  display: none;
+}
+#rideCaption[inert] .ride-waypoint {
+  pointer-events: none;
+}
+.ride-waypoint:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+#rideCallout {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  overflow: clip;
+}
+#rideCallout svg {
+  display: block;
+  filter: drop-shadow(0 1px 2px #142126cc);
+}
+#rideCallout > span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 6px 11px;
+  border-left: 2px solid var(--ride-gold);
+  color: white;
+  white-space: nowrap;
+  font:
+    600 12px/1.3 "Segoe UI",
+    sans-serif;
+  letter-spacing: 0.012em;
+  background: linear-gradient(90deg, #0a171ecc, #0a171e70);
+  border-radius: 2px;
+  text-shadow: 0 1px 3px #061523ac;
+}
+.anchor-ring {
+  fill: #fc52003b;
+}
+.ride-title {
+  display: grid;
+  gap: 5px;
+  min-width: 170px;
+}
+.ride-title small {
+  font-size: 10px;
+  color: #fffd;
+}
+#rideSegment {
+  color: var(--ride-gold);
+  font-size: 12px;
+  letter-spacing: 0.045em;
+}
+/* The controls are the only interactive elements over the canvas. */
+#rideCaption {
+  gap: clamp(12px, 2vw, 38px);
+  padding: clamp(38px, 7vh, 90px) 4vw clamp(18px, 3.2vh, 40px);
+  background: linear-gradient(transparent, #0712178a 53%, #081213cf);
+}
+#rideCaption .ride-heading {
+  gap: 10px;
+  flex-shrink: 0;
+}
+.route-map {
+  position: relative;
+  display: block;
+  width: clamp(148px, 13.5vw, 224px);
+  margin-left: 10px;
+  aspect-ratio: 184/38;
+}
+#rideCaption .ride-profile {
+  display: block;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+.ride-waypoint {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 30px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: #fff;
+  border: none;
+  pointer-events: auto;
+  border-radius: 50%;
+}
+.ride-waypoint::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: 1.5px solid #fff;
+  background: #323936;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0007;
+}
+.ride-waypoint[aria-current]::before {
+  background: var(--ride-gold);
+  border: 2px solid #fff;
+  width: 8px;
+  height: 8px;
+  box-shadow: 0 0 0 4px #fc520054;
+}
+.ride-waypoint::after {
+  content: attr(data-title);
+  position: absolute;
+  bottom: calc(100% + 4px);
+  width: max-content;
+  background: #0d171cf5;
+  border: 1px solid #fff4;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: white;
+  text-transform: none;
+  letter-spacing: 0;
+  font:
+    600 12px/1.3 "Segoe UI",
+    sans-serif;
+  visibility: hidden;
+}
+.ride-waypoint:is(:hover, :focus-visible)::after {
+  visibility: visible;
+}
+.ride-waypoint:is(:hover, :focus-visible)::before {
+  background: var(--ride-gold);
+}
+.ride-stats {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-family: var(--digits);
+  text-transform: uppercase;
+}
+.ride-stats div {
+  min-width: clamp(86px, 8.2vw, 158px);
+  padding-inline: clamp(10px, 1.5vw, 32px);
+}
+.ride-stats div + div {
+  border-left: 1px solid #ffffff42;
+}
+.ride-stats dt {
+  font: 600 10px/1.2 var(--digits);
+  letter-spacing: 0.11em;
+  color: #fffe;
+}
+.ride-stats dd {
+  margin: 4px 0 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+.ride-stats b {
+  font-size: clamp(19px, 1.65vw, 28px);
+  letter-spacing: -0.04em;
+}
+.ride-stats small {
+  font-size: 11px;
+  color: var(--ride-gold);
+  font-weight: 700;
+}
+#rideStats div:first-child dt::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: var(--ride-orange);
+  box-shadow: 0 0 0 3px #fc52002e;
+  vertical-align: 1px;
+}
+@media (max-width: 1100px) {
+  #rideCaption .ride-heading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 5px;
+    font-size: 10px;
+  }
+  #rideCaption .ride-heading .icon {
+    width: 22px;
+    height: 18px;
+  }
+  .route-map {
+    grid-column: 1/-1;
+    margin-left: 0;
+    width: 149px;
+  }
+  #rideCaption a {
+    font-size: 12px;
+    gap: 6px;
+    padding: 4px 4px 4px 12px;
+  }
+  .ride-stats div {
+    min-width: 77px;
+    padding-inline: 9px;
+  }
+  .ride-stats b {
+    font-size: 18px;
+  }
+  .ride-stats dt {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+  .ride-stats small {
+    font-size: 10px;
+  }
+  .ride-waypoint:nth-of-type(-n + 3)::after {
+    left: -6px;
+  }
+}
+@media (max-height: 560px) {
+  #rideCaption {
+    padding-block: 14px 9px;
+  }
+  #rideCaption .ride-heading .icon {
+    height: 14px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .ride-title {
+    min-width: 0;
+    gap: 2px;
+  }
+  #rideSegment {
+    font-size: 11px;
+  }
+  .ride-title small {
+    font-size: 9px;
+  }
+}
+@media (max-width: 760px) {
+  #rideCallout,
+  .ride-title small,
+  #rideCaption .ride-heading .icon {
+    display: none;
+  }
+  #rideCaption {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 0;
+    padding: 32px 4vw 13px;
+  }
+  #rideCaption .ride-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #rideSegment {
+    font-size: clamp(9px, 2.65vw, 12px);
+    letter-spacing: 0.01em;
+  }
+  #rideCaption a {
+    padding: 1px;
+    margin-left: 7px;
+    font-size: 0;
+    gap: 0;
+  }
+  #rideCaption a span {
+    margin: 0;
+  }
+  .route-map {
+    width: clamp(132px, 40vw, 200px);
+    margin: 0;
+  }
+  .ride-waypoint::after {
+    right: -10px;
+    left: auto !important;
+  }
+  .ride-stats {
+    grid-row: 2;
+    grid-column: 1/-1;
+    justify-content: space-between;
+  }
+  .ride-stats div {
+    min-width: 0;
+    padding-inline: 2vw;
+  }
+  .ride-stats div:first-child {
+    padding-left: 0;
+  }
+  .ride-stats div:last-child {
+    padding-right: 0;
+  }
+  .ride-stats dt {
+    font-size: 8px;
+    letter-spacing: 0.04em;
+  }
+  .ride-stats b {
+    font-size: clamp(15px, 4vw, 18px);
+  }
+  .ride-stats small {
+    font-size: 9px;
+  }
+  #rideStats div:first-child dt::before {
+    width: 4px;
+    height: 4px;
+  }
+}
+@media (max-height: 500px) and (max-width: 760px) {
+  #rideCaption {
+    padding: 24px 4vw 6px;
+    gap: 2px 0;
+  }
+  .ride-stats dt {
+    display: none;
+  }
+  .ride-stats dd {
+    margin: 0;
+  }
+}

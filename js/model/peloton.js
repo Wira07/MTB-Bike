@@ -181,33 +181,129 @@ Pacific.createPeloton = function (model) {
       arm: -1,
       wall: true,
     },
+    {
+      color: "#2d66ce",
+      helmet: 0x232944,
+      frame: 0x3073f5,
+      skin: 0x9d6148,
+      lens: 0x1c4767,
+      build: 1.04,
+      look: 0.21,
+      arm: -1,
+      wave: true,
+    },
+    {
+      color: "#c73779",
+      helmet: 0xfdf2ea,
+      frame: 0xd52e6e,
+      skin: 0xdeab8e,
+      lens: 0x7b3739,
+      build: 0.93,
+      look: 0.08,
+      arm: 1,
+      ponytail: 0x251d1a,
+    },
+    {
+      color: "#84ad32",
+      helmet: 0xf9f5d3,
+      frame: 0x97bd44,
+      skin: 0xae7052,
+      lens: 0x233f54,
+      build: 1.01,
+      look: 0.33,
+      arm: -1,
+    },
+    {
+      color: "#283046",
+      helmet: 0xfd5227,
+      frame: 0xebdfd7,
+      skin: 0xc08465,
+      lens: 0x7b263c,
+      build: 1.05,
+      look: 0.16,
+      arm: 1,
+      wave: true,
+    },
   ];
+  group[0].wave = group[3].wave = true;
   for (const team of group) {
     team.root = new T.Group();
     team.root.visible = false;
     model.bike.add(team.root);
     team.pose = model.attachRider(null, team);
   }
-  function update(amount, crank, wheel, phase, compact, reduced, yaw) {
+  // Screen-space lanes at full formation, with the depth of each row in mm.
+  const wide = [
+    [1050, 1420],
+    [1030, 1960],
+    [2040, 2630],
+    [2080, 3100],
+    [2730, 4770],
+    [2770, 5210],
+    [1490, 6150],
+    [1510, 6880],
+  ];
+  const narrow = [
+    [710, 1610],
+    [749, 2450],
+    [1310, 3660],
+    [1310, 4500],
+    [980, 6300],
+    [965, 7400],
+    [366, 5100],
+    [377, 5920],
+  ];
+  const waiting = [
+    [-2120, -3940, -0.06],
+    [4670, -4260, 0.52],
+    [2940, -3690, -0.62],
+  ];
+  const delays = [-0.018, 0.02, 0.039, -0.041, 0.05, -0.008, 0.028, -0.025];
+  // Share the first three rigs between the steps and the riding formation.
+  const stationary = new Set();
+  const waitingFade = waiting.map((_, i) => Pacific.siteFade(group[i].root, true));
+  function update(amount, crank, wheel, phase, compact, reduced, yaw, campus = 0, travel = 0, turn = 0) {
     group.forEach(({ root, pose }, i) => {
-      root.visible = amount > 0;
+      const wait = waiting[i];
+      const parked = campus > 0 && wait;
+      root.visible = !!parked || amount > 0;
       if (!root.visible) return;
-      // Stagger the two pairs along the road and leave a clear lane for the white jersey.
-      const side = i % 2 ? 1 : -1,
-        far = i >= 2;
-      const back = compact ? [1620, 2580, 3700, 4600][i] : [1380, 2050, 2570, 3560][i];
-      const spacing = compact ? (far ? 1255 : 694) : far ? 1990 : 1050;
+      if (parked) {
+        waitingFade[i](campus);
+        const u = wait[0] - Pacific.exitX;
+        root.position.set(
+          Pacific.exitX + travel + u * Math.cos(turn) + wait[1] * Math.sin(turn),
+          0,
+          wait[1] * Math.cos(turn) - u * Math.sin(turn),
+        );
+        root.rotation.y = wait[2] + turn;
+        // A waiting pose is rigid. Reuse its skinned buffers as the camera moves.
+        if (!stationary.has(root)) {
+          pose(i * 1.35, 0, 0, 0, i === 0 ? 0.82 : 0.08);
+          stationary.add(root);
+        }
+        return;
+      }
+      stationary.delete(root);
+      waitingFade[i]?.(1);
+      root.rotation.y = 0;
+      const side = i % 2 ? 1 : -1;
+      const [spacing, back] = (compact ? narrow : wide)[i];
       const lateral = (side * spacing + (compact ? 40 : 82)) * (1 + back / 4800);
       const movement = reduced ? 0 : Math.sin(0.135 * crank + i * 2.7) * 70;
       const c = Math.cos(yaw),
         s = Math.sin(yaw);
-      const clearance = (1 - amount) ** 2 * (reduced ? 3400 : 2040);
-      root.position.set(c * lateral + s * back + movement + side * clearance, 0, s * lateral - c * back);
-      const delay = [-0.018, 0.02, 0.039, -0.041][i];
+      const clearance = (1 - amount) ** 2 * (reduced ? 5600 : 2950) * (1 + back / 4800);
+      root.position.set(
+        c * (lateral + side * clearance) + s * back + movement,
+        0,
+        s * (lateral + side * clearance) - c * back,
+      );
+      const delay = delays[i];
       const cheer = reduced
         ? 0
-        : Pacific.ease(0.52 + delay, 0.626 + delay, phase) - Pacific.ease(0.78 + delay, 0.89 + delay, phase);
-      pose(crank + [1.8, 3.3, 0.9, 4.8][i], wheel, cheer);
+        : Pacific.ease(0.58 + delay, 0.69 + delay, phase) - Pacific.ease(0.785 + delay, 0.87 + delay, phase);
+      pose(crank + (i + 1) * 1.81, wheel, cheer);
     });
   }
   update.roots = group.map((team) => team.root);

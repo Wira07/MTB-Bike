@@ -9,8 +9,9 @@ Buka `index.html` langsung di browser atau lewat Laragon. Semua aset disimpan lo
 - Buka **Galeri** untuk melihat lima gambar detail. Setiap gambar terhubung ke tampilan 3D komponen terkait.
 - Buka **Panduan** lewat ikon buku. Pada layar kecil, ketuk ikon tiga garis untuk melihat semua tujuan navigasi.
 - Pilih **Kayuh** untuk menggerakkan roda, crank, pedal, dan rantai. Pilih **Jeda** untuk berhenti.
-- Geser sepeda di **Beranda** untuk mengatur sudutnya. Gulir ke bawah atau pilih **Perjalanan** untuk bersepeda di jalan pegunungan. Navbar menjadi transparan selama perjalanan. Kayuhan dimulai setelah pengendara duduk di sadel.
-- Terus gulir untuk melihat rangka dari dekat. Kamera melebar saat empat pesepeda bergabung dan mengangkat kepalan tangan bersama pengendara utama. Kamera lalu kembali ke MTB utama dan masuk ke **Anatomi**. Gulir ke atas untuk merakitnya kembali.
+- Geser sepeda di **Beranda** untuk mengatur sudutnya. Pilih **Perjalanan** untuk menuju lapangan FEB UNIKU. Saat digulir, pengendara memeriksa setang, naik ke sadel, lalu mengayuh melewati gapura.
+- Pilih salah satu dari lima titik grafik elevasi untuk melompat ke segmen rute. Jarak, elevasi, kecepatan, dan kemiringan adalah simulasi yang mengikuti posisi gulir. Halaman berfungsi tanpa koneksi ke Strava.
+- Kamera mendekati rangka di jalan pegunungan dan melebar ketika delapan pesepeda bergabung. Setelah selebrasi, kamera kembali ke MTB utama dan masuk ke **Anatomi**. Gulir ke atas untuk menelusuri perjalanan secara terbalik.
 - Di **Komponen**, cari nama atau nomor komponen, pilih kategori, lalu gunakan tampilan grid atau daftar. Tombol **−** dan **+** mengatur jumlah kolom sesuai lebar layar. Browser menyimpan pilihan tata letak dan jumlah kolom jika penyimpanan lokal aktif. Buka kartu untuk melihat model 3D, gambar, fungsi dan posisinya pada sepeda.
 - Ketuk bagian sepeda untuk membuka model 3D. Pilih label di bawah komponen untuk membaca fungsi dan melihat gambar.
 - Pilih **Putar 360°** di tampilan komponen untuk melihat semua sisi. Geser komponen untuk menghentikan putaran dan mengatur sudutnya sendiri.
@@ -26,10 +27,13 @@ Buka `index.html` langsung di browser atau lewat Laragon. Semua aset disimpan lo
 | `js/catalog.js` | Pencarian, filter, preferensi jumlah kolom serta navigasi hasil |
 | `css/trail.css` | Tema, navigasi, panorama, kontrol beranda, galeri dan panduan |
 | `css/route.css` | Tampilan Perjalanan, latar panorama dan jalan cadangan |
+| `css/moments.css` | Tampilan telemetri, penunjuk 3D dan navigasi grafik elevasi |
+| `js/moments.js` | Segmen rute, interpolasi telemetri, titik navigasi dan koordinat penunjuk |
+| `js/model/campus.js` | Lapangan, arsitektur FEB UNIKU, gapura, vegetasi dan sepeda parkir prosedural |
 | `js/route.js` | Tahap perjalanan, permukaan aspal 3D, marka, rumput dan patok |
 | `js/verge.js` | Pagar kayu, reflektor, kerikil dan bunga tepi jalan |
 | `js/model/kit.js` | Tekstur jersey dan permukaan pakaian yang mengikuti gerakan siku dan lutut |
-| `js/model/peloton.js` | Empat pesepeda pendamping, MTB, posisi dan waktu mengangkat tangan |
+| `js/model/peloton.js` | Delapan pesepeda pendamping, pose menunggu di kampus, formasi dan gestur selebrasi |
 | `js/model/rider.js` | Wajah dan perlengkapan pesepeda, posisi tubuh, gerak siku dan lutut |
 | `js/tour.js` | Menu responsif, pilihan kamera, galeri dan panduan |
 | `js/finish.js` | Pemilih warna, penyimpanan pilihan dan lokasi gambar sesuai warna |
@@ -59,6 +63,6 @@ Saat mengubah geometri atau grafis model, perbarui juga gambar statis di `assets
 
 `index-sepeda-v12.html` mengarahkan pengunjung ke halaman utama. Salinan asli sebelum perubahan tersimpan di `backup/index-sepeda-v12.zip`.
 
-Geometri, tulisan pada ban dan rasio gigi adalah pilihan desain untuk visualisasi MTB hardtail ini. Browser dengan WebGL memberi hasil pencahayaan paling lengkap. Tanpa WebGL, browser memakai perender perangkat lunak dan jalan sederhana. Jika pengaturan sistem mengurangi animasi, pesepeda tampil dalam pose tetap dan kamera melewati sorotan dekat. Tombol **Kayuh** tetap tersedia di beranda.
+Geometri, tulisan pada ban dan rasio gigi adalah pilihan desain untuk visualisasi MTB hardtail ini. Browser dengan WebGL memberi hasil pencahayaan paling lengkap. Tanpa WebGL, browser memakai perender perangkat lunak dan jalan sederhana. Jika pengaturan sistem mengurangi animasi, kamera melewati sorotan dekat dan peralihan ke jalan berlangsung tanpa gerak roda atau lambaian. Tombol **Kayuh** tetap tersedia di beranda.
 
-Avatar dibuat berdasarkan dua foto referensi. Bentuk tubuh dan wajah merupakan interpretasi 3D. Tekstur wajah dan panorama adalah gambar sintetis. Foto unggahan tidak diperlukan oleh situs.
+Avatar dibuat berdasarkan dua foto referensi. Bentuk tubuh dan wajah merupakan interpretasi 3D. Tekstur wajah dan panorama adalah gambar sintetis. Lima foto di `assets/moments/` menjadi acuan visual untuk adegan kampus dan rombongan. Halaman tidak memuat berkas tersebut.

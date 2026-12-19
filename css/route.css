@@ -1,5 +1,5 @@
 #journey {
-  height: 900vh;
+  height: 1170vh;
 }
 #highlands {
   position: absolute;
@@ -16,6 +16,13 @@
   background:
     linear-gradient(to bottom, transparent 45%, #1f241523 72%, #242917b0 100%),
     url("../assets/highlands.webp") var(--view, 10%) center/cover no-repeat;
+}
+.mountains::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#2675baa8, #94cdf1a8 32%, #f0c7a239 63%, transparent);
+  opacity: var(--campus, 0);
 }
 #rideCaption {
   position: absolute;

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/trail.css" />
     <link rel="stylesheet" href="css/route.css" />
+    <link rel="stylesheet" href="css/moments.css" />
     <link rel="stylesheet" href="css/catalog.css" />
   </head>
   <body>
@@ -133,31 +134,47 @@
           <svg class="icon" aria-hidden="true"><use href="#icon-cube" /></svg>
           <span id="fallbackNote">3D Interaktif</span>
         </div>
-        <div id="rideCaption" inert>
-          <div>
+        <div id="rideCallout" aria-hidden="true" hidden>
+          <svg width="100%" height="100%" fill="none">
+            <polyline stroke="white" stroke-opacity="0.86" stroke-width="1" />
+            <g>
+              <circle class="anchor-ring" r="7" stroke="#ffbf57" stroke-width="1.5" />
+              <circle r="3" fill="#ffbf57" stroke="#38220e" stroke-width="1" />
+            </g>
+          </svg>
+          <span></span>
+        </div>
+        <div id="rideCaption" hidden inert>
+          <div class="ride-heading">
             <svg class="icon" aria-hidden="true"><use href="#icon-mountain" /></svg>
-            <span>02 / Perjalanan</span>
-            <svg
-              class="ride-profile"
-              aria-hidden="true"
-              viewBox="0 0 184 38"
-              fill="none"
-              stroke-width="1.7"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            >
-              <defs>
-                <path
-                  id="profileShape"
-                  d="M3 31 16 28 24 29 40 21 45 23 58 14 67 20 73 19 80 24 92 20 97 15 103 16 119 6 133 18 141 16 155 23 163 22 181 30"
-                />
-              </defs>
-              <use href="#profileShape" stroke="#ffffff80" />
-              <clipPath id="ridden"><rect id="routeMask" width="0" height="38" /></clipPath>
-              <use href="#profileShape" clip-path="url(#ridden)" stroke="#ffbf57" />
-              <circle id="routeDot" r="3.8" fill="#ffbf57" stroke="#252521" />
-            </svg>
+            <span class="ride-title">
+              <small>02 / Perjalanan</small>
+              <strong id="rideSegment"></strong>
+            </span>
+            <span class="route-map" role="group" aria-label="Lompat ke momen perjalanan">
+              <svg
+                class="ride-profile"
+                aria-hidden="true"
+                viewBox="0 0 184 38"
+                fill="none"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <defs>
+                  <path
+                    id="profileShape"
+                    d="M3 31 16 28 24 29 40 21 45 23 58 14 67 20 73 19 80 24 92 20 97 15 103 16 119 6 133 18 141 16 155 23 163 22 181 30"
+                  />
+                </defs>
+                <use href="#profileShape" stroke="#ffffff80" />
+                <clipPath id="ridden"><rect id="routeMask" width="0" height="38" /></clipPath>
+                <use href="#profileShape" clip-path="url(#ridden)" stroke="#ffbf57" />
+                <circle id="routeDot" r="3.8" fill="#ffbf57" stroke="#252521" />
+              </svg>
+            </span>
           </div>
+          <dl id="rideStats" class="ride-stats" aria-label="Telemetri perjalanan"></dl>
           <a href="#anatomy">
             Lanjut ke anatomi
             <span aria-hidden="true">
@@ -414,8 +431,13 @@
         </dd>
         <dt>Bersepeda di pegunungan</dt>
         <dd>
-          Pilih Perjalanan atau gulir dari beranda. Kamera mendekati rangka, melebar untuk mengikuti rombongan,
-          lalu kembali ke MTB sebelum masuk ke Anatomi. Gulir ke atas untuk mengulang perjalanan.
+          Mulai di lapangan FEB UNIKU, ikuti pesepeda melewati gapura, lalu lihat rangka dari dekat dan bergabung
+          dengan rombongan. Gulir ke atas untuk menelusuri kembali rute.
+        </dd>
+        <dt>Jelajahi rute</dt>
+        <dd>
+          Pilih satu dari lima titik pada grafik elevasi untuk langsung ke segmen tujuan. Jarak, elevasi,
+          kecepatan, dan kemiringan adalah simulasi perjalanan.
         </dd>
         <dt>Ikuti gerakan rantai</dt>
         <dd>Pilih Kayuh untuk menggerakkan roda dan pedal. Pilih Jeda untuk mengamati posisi rantai.</dd>
@@ -471,6 +493,7 @@
     <script defer src="js/model/kit.js"></script>
     <script defer src="js/model/rider.js"></script>
     <script defer src="js/model/peloton.js"></script>
+    <script defer src="js/model/campus.js"></script>
     <script defer src="js/verge.js"></script>
     <script defer src="js/route.js"></script>
     <script defer src="js/software.js"></script>
@@ -479,6 +502,7 @@
     <script defer src="js/finish.js"></script>
     <script defer src="js/tour.js"></script>
     <script defer src="js/catalog.js"></script>
+    <script defer src="js/moments.js"></script>
     <script defer src="js/main.js"></script>
   </body>
 </html>

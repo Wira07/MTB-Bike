@@ -13,7 +13,7 @@ Pacific.createRider = function (tools, joint, refresh, team) {
     red = mat(0xb82233, 0.05, 0.54),
     skin = mat(team?.skin || 0xbc805f, 0.01, 0.78),
     black = mat(0x11141c, 0.12, 0.32),
-    shell = mat(team?.helmet || 0x252a31, 0.33, 0.29),
+    shell = mat(team?.helmet || 0xebeef1, 0.24, 0.29),
     trim = mat(0xc7cbd1, 0.42, 0.4),
     sole = mat(0x767269, 0.02, 0.74),
     laces = mat(0xac9470, 0.04, 0.76);
@@ -280,6 +280,45 @@ Pacific.createRider = function (tools, joint, refresh, team) {
         mat(0xe8ab42, 0.37, 0.35),
       );
       ell([109, 28, 71 * s], [19, 5, 4], red);
+    }
+    if (!team) {
+      // The lead rider's blue sports glasses sit in the front vents, above the eyes.
+      const lens = mat(0x1364c3, 0.51, 0.15);
+      const highlight = mat(0x8bdef7, 0.37, 0.18);
+      for (const s of [-1, 1]) {
+        loft(
+          [
+            [-142, 84, 3 * s, 12, 3],
+            [-141, 84, 23 * s, 20, 4],
+            [-134, 86, 50 * s, 19, 4],
+            [-124, 89, 67 * s, 9, 3],
+          ],
+          lens,
+          0.79,
+          5,
+          18,
+        );
+        wire(
+          [
+            [-144, 66, 5 * s],
+            [-144, 64, 31 * s],
+            [-138, 68, 52 * s],
+            [-121, 80, 72 * s],
+            [-79, 109, 81 * s],
+          ],
+          4,
+          black,
+        );
+        wire(
+          [
+            [-147, 92, 9 * s],
+            [-143, 99, 34 * s],
+            [-133, 98, 56 * s],
+          ],
+          1.8,
+          highlight,
+        );
+      }
     }
     ell([-103, 58, 0], [53, 7, 89], black, 36);
     wire(
@@ -560,8 +599,22 @@ Pacific.createRider = function (tools, joint, refresh, team) {
     });
     legs.push({ s, thigh, leg, foot, sleeve, hand, gripPoint: V(-320, 976, 303 * s) });
   }
+  // Solve the mounting knee in 3D as the foot steps across the top tube.
+  // A fixed bend plane would reverse the knee near the apex of this arc.
+  function mountingKnee(hip, ankle, side) {
+    const axis = ankle.clone().sub(hip);
+    const length = Math.max(1, axis.length());
+    axis.normalize();
+    const along = (length * length + 443 ** 2 - 431 ** 2) / (2 * length);
+    const pole = V(-1, 0.36, side * 0.43);
+    pole.addScaledVector(axis, -pole.dot(axis)).normalize();
+    return hip
+      .clone()
+      .addScaledVector(axis, along)
+      .addScaledVector(pole, Math.sqrt(Math.max(0, 443 ** 2 - along ** 2)));
+  }
   let lastOpacity = 0;
-  function pose(opacity, crank, look, cheer = 0) {
+  function pose(opacity, crank, look, cheer = 0, mount = 1, check = 0) {
     if (opacity !== lastOpacity) {
       for (const node of pivots) node.visible = opacity > 0;
       for (const mask of silhouettes) mask.visible = opacity > 0 && opacity < 1;
@@ -575,19 +628,27 @@ Pacific.createRider = function (tools, joint, refresh, team) {
       lastOpacity = opacity;
     }
     if (!opacity) return;
-    const shift = Math.sin(crank) * 9,
-      bob = Math.cos(crank * 2) * 4;
-    // Rotate the upper body about the saddle, then solve the arms to the fixed grips.
-    torso.rotation.set(
-      0.021 * Math.sin(crank),
-      -0.032 * Math.sin(crank),
-      0.103 + (team?.lean || 0) - 0.105 * cheer + 0.014 * Math.cos(crank * 2),
-    );
+    const { mix, ease } = Pacific;
+    const planted = 1 - mount;
+    const weight = ease(0.26, 1, mount);
+    const shift = Math.sin(crank) * 9 * mount,
+      bob = Math.cos(crank * 2) * 4 * mount;
+    const liftHip = Math.sin(Math.PI * mount);
     const build = team?.build || 1;
+    // Pivot at the hips: inspect the controls, stand upright to look up, then
+    // transfer weight from the far shoe to the saddle and both pedals.
+    torso.rotation.set(
+      0.021 * Math.sin(crank) * mount + 0.115 * planted,
+      -0.032 * Math.sin(crank) * mount + 0.16 * planted,
+      mix(-0.54 + 0.327 * check, 0.103 + (team?.lean || 0) - 0.105 * cheer + 0.014 * Math.cos(crank * 2), mount) -
+        0.175 * liftHip,
+    );
     torso.scale.set(1, build, build);
     head.scale.setScalar(0.5 + 0.5 * build);
     const anchor = V(274, 1040 * build, 0);
-    torso.position.set(274, 1040 + bob, shift).sub(anchor.applyQuaternion(torso.quaternion));
+    torso.position
+      .set(mix(38, 274, weight), mix(982, 1040 + bob, weight) + 48 * liftHip, mix(-332, shift, weight))
+      .sub(anchor.applyQuaternion(torso.quaternion));
     const bodyPoint = (x, y, z) =>
       V(x, y * build, z * build)
         .applyQuaternion(torso.quaternion)
@@ -596,27 +657,53 @@ Pacific.createRider = function (tools, joint, refresh, team) {
     head.rotation.set(
       0.021 * Math.sin(crank),
       look + 0.025 * Math.sin(crank),
-      0.065 + 0.025 * Math.cos(2 * crank),
+      mix(-0.09 + 0.69 * check, 0.065 + 0.025 * Math.cos(2 * crank), mount),
     );
     for (const { s, foot, thigh, leg, sleeve, hand, gripPoint } of legs) {
       const a = crank + 3.62 + (s < 0 ? Math.PI : 0);
       // The metatarsal sits above the axle. Heel pitch changes through the stroke.
       foot.position.set(100 + 170 * Math.cos(a), 310 + 170 * Math.sin(a), s * 120);
       foot.rotation.z = 0.035 - 0.082 * Math.sin(a) - 0.03 * Math.cos(a);
+      if (planted) {
+        // The near foot clears the frame first. The far shoe pushes off last.
+        const cross = ease(0.26, 0.73, mount);
+        const over = ease(0, 0.345, mount) - ease(0.635, 1, mount);
+        const push = ease(0.55, 1, mount);
+        if (s > 0) {
+          foot.position.set(
+            mix(mix(-172, foot.position.x, mount), -26, over),
+            mix(mix(12, foot.position.y, mount), 806, over),
+            mix(-209, foot.position.z, cross),
+          );
+          foot.rotation.z = mix(0, foot.rotation.z, mount) + 0.12 * over;
+        } else {
+          foot.position.lerp(V(16, 12, -465), 1 - push);
+          foot.rotation.z = foot.rotation.z * push + 0.3 * Math.sin(Math.PI * push);
+        }
+      }
       const ankle = V(103, 90, 0).applyQuaternion(foot.quaternion).add(foot.position);
       const hip = bodyPoint(274, 1040, s * 86);
       const knee = bend(hip, ankle, 443, 431, -1, 133 * s);
+      if (planted) knee.lerp(mountingKnee(hip, ankle, s), 1 - ease(0.77, 1, mount));
       align(thigh, hip, knee, 443);
       leg(hip, knee, ankle);
       const shoulder = bodyPoint(-61, 1428, s * 166);
       const lift = s === (team?.arm || 1) ? cheer : 0;
       const wrist = gripPoint.clone();
-      let elbow = bend(shoulder, wrist, 286, 273, 1, s * 264);
+      if (s > 0 && planted) wrist.lerp(V(-363, 968, 38), 1 - ease(0.24, 1, mount));
+      // Follow the shoulder laterally while the rider is still beside the bike.
+      const elbowZ = mix(shoulder.z * 0.64 + wrist.z * 0.36 + s * 58, s * 264, mount);
+      let elbow = bend(shoulder, wrist, 286, 273, 1, elbowZ);
       if (lift > 0) {
         // Swing the fist out past the helmet. Solve the elbow on the intersection
         // of two spheres, using the outside of the body as its preferred direction.
         const arc = Math.sin(Math.PI * lift);
         const reach = s === -1 ? V(-153, 485, -131) : team ? V(47, 464, 171) : V(68, 478, 203);
+        if (team?.wave) {
+          reach.z += s * 104 * Math.sin(crank * 0.91);
+          reach.y -= 58;
+          reach.x -= 54 * Math.cos(crank * 0.91);
+        }
         wrist.lerp(shoulder.clone().add(reach), lift);
         wrist.x -= 235 * arc;
         wrist.z += s * 168 * arc;
@@ -632,7 +719,7 @@ Pacific.createRider = function (tools, joint, refresh, team) {
           .addScaledVector(normal, Math.sqrt(Math.max(0, 286 ** 2 - offset ** 2)));
         elbow.lerp(target, Pacific.ease(0, 0.2, lift));
       }
-      hand.rotation.z = -2.57 * lift;
+      hand.rotation.z = -2.57 * lift + (team?.wave ? 0.34 * lift * Math.sin(crank * 0.91) : 0);
       hand.position.copy(wrist).sub(gripPoint.clone().applyQuaternion(hand.quaternion));
       sleeve(shoulder, elbow, wrist);
     }

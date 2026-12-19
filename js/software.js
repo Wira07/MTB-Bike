@@ -9,7 +9,7 @@ Pacific.software = function (stage, camera, { bike, meshes }) {
     img,
     zbuf;
   const textures = new Map();
-  const cache = meshes.map(({ mesh }) => {
+  function prepare({ mesh }) {
     const g = mesh.geometry,
       m = mesh.material,
       p = g.attributes.position.array,
@@ -46,8 +46,14 @@ Pacific.software = function (stage, camera, { bike, meshes }) {
       highlights: new Float32Array(p.length / 3),
       opaque: !m.transparent,
     };
-  });
-  cache.sort((a, b) => Number(!!a.tex) - Number(!!b.tex));
+  }
+  const cache = [];
+  // Campus meshes can be batched after first paint during an idle callback.
+  function registerMeshes() {
+    if (cache.length === meshes.length) return;
+    for (let i = cache.length; i < meshes.length; i++) cache.push(prepare(meshes[i]));
+    cache.sort((a, b) => Number(!!a.tex) - Number(!!b.tex));
+  }
   const vp = new T.Matrix4(),
     tmp = new T.Matrix4();
   function setSize(w, h) {
@@ -61,6 +67,7 @@ Pacific.software = function (stage, camera, { bike, meshes }) {
   }
   function draw() {
     if (!W || !H) return;
+    registerMeshes();
     const pixels = img.data;
     pixels.fill(0);
     zbuf.fill(Infinity);

@@ -56,9 +56,7 @@
   model.route = Pacific.createRoute(model);
   const studio = Pacific.createStudio(stage, model, schedule);
   const motion = Pacific.createMotion(stage, model, studio);
-  const rideCaption = $("#rideCaption");
-  const track = $("#profileShape");
-  const trackLength = track.getTotalLength();
+  const moments = Pacific.createMoments(scrollToProgress);
   const hero = [$("#heroCopy"), $("#bottom"), $("#hint"), $(".meta")];
   let fixedView = false;
   const tour = Pacific.createTour({
@@ -163,7 +161,8 @@
         stageDirty = true;
       }
       if (!inline || stage.getBoundingClientRect().bottom > 0) {
-        motion.render(progress, orbit, cells, reduced.matches, drive, partsOrbit);
+        const plan = motion.render(progress, orbit, cells, reduced.matches, drive, partsOrbit);
+        moments.update(progress, plan, reduced.matches, motion.projectPoint);
         stageDirty = false;
       }
       if (before !== progress || !document.body.dataset.exploded) updateText(progress);
@@ -189,13 +188,6 @@
     tour.backdrop(t, reduced.matches);
     for (const node of hero) fade(node, intro);
     $("#anatomyHead").style.opacity = ease(0.42, 0.57, t);
-    fade(rideCaption, ease(0.122, 0.143, t) - ease(0.249, 0.263, t));
-    if (t > 0.122 && t < 0.257) {
-      const point = track.getPointAtLength(trackLength * clamp((t - 0.13) / 0.13));
-      $("#routeDot").setAttribute("cx", point.x);
-      $("#routeDot").setAttribute("cy", point.y);
-      $("#routeMask").setAttribute("width", point.x);
-    }
     fade(foot, gallery);
     fade(labels, showLabels ? gallery : 0);
     const percent = Math.round(100 * ease(0.265, 0.93, t));

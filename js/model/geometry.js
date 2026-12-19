@@ -370,9 +370,9 @@ Pacific.createBike = function () {
     if (companion) {
       const cycle = Pacific.companionBike(tools, joint, companion);
       const pose = Pacific.createRider(tools, joint, refresh, companion);
-      return (crank, wheel, cheer) => {
+      return (crank, wheel, cheer, mount = 1, check = 0) => {
         cycle(crank, wheel);
-        pose(1, crank, companion.look, cheer);
+        pose(1, crank, companion.look, cheer, mount, check);
       };
     }
     return Pacific.createRider(tools, joint, refresh);

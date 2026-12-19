@@ -147,6 +147,8 @@ Pacific.createStudio = function (stage, model, refresh) {
       width = w;
       height = h;
     }
+    // The faculty roof and distant rows of riders extend beyond the studio backdrop.
+    camera.far = model.daylight > 0 ? 38000 : 14000;
     camera.aspect = w / h;
     camera.fov = (360 / Math.PI) * Math.atan(h / (2 * distance * px));
     camera.updateProjectionMatrix();

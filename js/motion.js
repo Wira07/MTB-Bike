@@ -96,15 +96,21 @@ Pacific.createMotion = function (stage, model, studio) {
   const patches = Array.from({ length: 6 + model.peloton.roots.length }, () =>
     floor.appendChild(document.createElement("i")),
   );
-  function ground(w, h, px, opacity, stand) {
+  // Reuse the projection of the last rendered frame, including the area behind the nav.
+  const projected = new T.Vector3();
+  let width, height;
+  function projectPoint(localXYZ, base = bike) {
+    if (base === "campus") base = model.route.root;
+    if (base === "peloton") base = model.peloton.roots[1];
+    const p = projected.fromArray(localXYZ).applyMatrix4(base.matrixWorld).project(studio.camera);
+    const extra = studio.camera.userData.overscan;
+    return { x: ((1 + p.x) * width) / 2, y: ((1 - p.y) * (height + extra)) / 2 - extra, width, height };
+  }
+  function ground(px, opacity, stand) {
     floor.style.opacity = opacity;
     if (!opacity) return;
     function project(x, z = 0, base = bike) {
-      const p = new T.Vector3(x, 350 - model.wheelRadius - 505, z)
-        .applyMatrix4(base.matrixWorld)
-        .project(studio.camera);
-      const extra = studio.camera.userData.overscan;
-      return { x: ((1 + p.x) * w) / 2, y: ((1 - p.y) * (h + extra)) / 2 - extra };
+      return projectPoint([x, 350 - model.wheelRadius - 505, z], base);
     }
     const left = project(frontAxle),
       right = project(rearAxle);
@@ -183,8 +189,11 @@ Pacific.createMotion = function (stage, model, studio) {
     const plan = Pacific.ridePlan(t, reduced);
     const { outdoor, rider, pack, cheer, phase, distance } = plan;
     // Keep the crank still until the rider is seated. The wheels and road share one distance.
-    const ride = reduced ? 0 : 6 * distance;
-    const crank = (drive.turns + ride) * tau,
+    const ride = reduced ? 0 : 10 * distance;
+    // Remove only the residual fraction of a manual pedal turn before mounting.
+    const crank =
+        Math.atan2(Math.sin(drive.turns * tau), Math.cos(drive.turns * tau)) * (1 - ease(0.069, 0.118, t)) +
+        ride * tau,
       wheel = (crank * 42) / 22;
     const fold = Math.max(drive.speed, ease(0.015, 0.088, t)) * (1 - ease(0.33, 0.48, t));
     const zoom = mix(orbit.zoom, 1, center);
@@ -202,21 +211,39 @@ Pacific.createMotion = function (stage, model, studio) {
     // Resolve manual orbits to the nearest view. A turn accumulated by dragging
     // in the studio must never be replayed as the road comes into view.
     const manual = Math.atan2(Math.sin(orbit.yaw), Math.cos(orbit.yaw));
-    const rideAngle = reduced ? 0 : 0.255 * (ease(0.13, 0.157, t) - ease(0.249, 0.318, t));
+    const court = center * (1 - ease(reduced ? 0.23 : 0.329, reduced ? 0.32 : 0.407, phase));
+    const rideAngle = reduced
+      ? 0
+      : 0.255 * (ease(0.193, 0.344, phase) - ease(0.249, 0.318, t)) +
+        0.63 * (ease(0.217, 0.338, phase) - ease(0.347, 0.465, phase));
     const yaw =
       Pacific.defaultYaw * (1 - release) +
       manual * (1 - center) +
-      rideAngle +
+      rideAngle -
+      (reduced ? 0.28 : 0.31) * court +
       (portrait && !reduced ? 0.45 * pack : 0);
-    const tilt = mix(Pacific.defaultPitch + orbit.pitch, 0.138, center) + (portrait ? 0.133 : 0.037) * pack;
-    const soloScale = Math.min((w * 0.966) / 1900, (h * 0.799) / 1810);
+    const tilt =
+      mix(Pacific.defaultPitch + orbit.pitch, 0.138, center) - 0.055 * court + (portrait ? 0.165 : 0.066) * pack;
+    // The court needs extra vertical space above the helmet for the arched lettering.
+    const strip = w <= 760;
+    const headroom = strip ? 32 : h <= 422 ? 38 : Math.max(54, h * 0.098);
+    const footroom = strip ? (h < 452 ? 58 : 91) : Math.max(72, h * 0.113);
+    const available = h - headroom - footroom;
+    const soloScale = Math.min((w * 0.966) / 1900, (h * 0.799) / 1810, strip ? available / 1810 : Infinity);
     const closeScale = Math.min(w / (portrait ? 575 : 1030), h / 689);
-    const bunchScale = Math.min(w / (portrait ? 3290 : 5520), (h * 0.786) / 2090);
+    const bunchScale = Math.min(w / (portrait ? 3580 : 6950), available / 2190);
     const finalScale = Math.min(w / (portrait ? 772 : 1700), h / 1130);
     let px = mix(heroScale * zoom, soloScale, center);
+    const courtScale = Math.min(w / (portrait ? 3100 : 4410), (h - footroom) / 3590);
+    // Frame the crossbeam from below as the front wheel reaches the threshold.
+    const gateShot = reduced ? 0 : ease(0.239, 0.323, phase) - ease(0.348, 0.406, phase);
+    px = mix(px, courtScale * (1 - 0.137 * gateShot), court);
     px = mix(px, closeScale, plan.detail);
-    px = mix(px, bunchScale, pack);
     px = mix(px, finalScale, plan.finale);
+    // Pull back as the first riders approach the edges. Keep the wide shot
+    // until their helmets clear the corners on the way out.
+    const wide = 1 - (1 - pack) ** 4;
+    px = mix(px, bunchScale, wide);
     px = mix(px, rideScale, ease(0.263, 0.301, t));
     px = mix(mix(px, midScale, release), gridScale, gallery);
     // Reframe about the projected wheelbase as the nearer wheel changes during an orbit.
@@ -226,22 +253,34 @@ Pacific.createMotion = function (stage, model, studio) {
     const foreshortening = (halfSpan * (halfSpan + model.wheelRadius)) / studio.camera.position.z;
     const offset = cos * (foreshortening * sin - (frontAxle + rearAxle) / 2);
     const origin = mobile || full ? 0.5 : 0.666;
-    const framing = mix(mix(origin, mobile ? 0.5 : 0.535, center), 0.5, Math.max(pack, plan.finale, plan.detail));
-    const cx = framing * w + px * (mix(offset, 65, plan.detail) * (1 - pack) * (1 - release));
+    const framing = mix(mix(origin, mobile ? 0.5 : 0.535, center), 0.5, Math.max(wide, plan.finale, plan.detail));
+    const cx =
+      mix(framing, portrait ? 0.478 : 0.527, court) * w +
+      px * (mix(offset, 65, plan.detail) * (1 - wide) * (1 - release));
     const startY = mobile ? h / 2 + 42 : (h - (h <= 472 ? 72 : 65)) / 2;
     const lift = mobile ? 0 : px * 88 * sin * sin;
-    let cy = mix(full ? h / 2 : startY - lift, h * 0.485 + px * 357, center);
+    const groupY = headroom + available / 2;
+    let cy = mix(full ? h / 2 : startY - lift, (strip ? groupY : h * 0.485) + px * 357, center);
+    cy = mix(cy, (h - footroom) * 0.53 + px * 1026 + 0.055 * h * gateShot, court);
+    // Clear the front tyre from the instruments while the rider is head-on.
+    cy -= h * 0.075 * (ease(0.327, 0.38, phase) - ease(0.388, 0.436, phase)) * (reduced ? 0 : 1);
     cy = mix(cy, h * 0.5 + px * (portrait ? 15 : -28), plan.detail);
-    cy = mix(cy, h * (portrait ? 0.56 : 0.5) + px * 464, pack);
     cy = mix(cy, h * 0.47, plan.finale);
+    cy = mix(cy, groupY + (portrait ? available * 0.055 : 0) + px * 464, wide);
+    // Reacquire the rider as the camera leaves the drivetrain close-up.
+    // At the finish the focus is the bike itself, so keep the tyres above the HUD.
+    if (!reduced && pack > 0 && pack < 1) {
+      cy += Math.min(w * 0.105, h * 0.18) * Math.sin(Math.PI * wide) * (1 - plan.finale);
+    }
     cy = mix(cy, h / 2, ease(0.263, 0.301, t)) + mix(0, mobile ? 16 : 29, release);
     bike.rotation.set(tilt * (1 - gallery), yaw * (1 - gallery), 0);
     model.daylight = outdoor;
     // No slip at the tyres. Road travel equals the wheel angle times the rolling radius.
-    model.peloton(pack, crank, wheel, phase, portrait, reduced, yaw);
-    model.route(outdoor, reduced ? 0 : wheel * model.wheelRadius, yaw, distance, pack);
-    const look = reduced ? 0.23 : 0.065 + 0.43 * (ease(0.13, 0.152, t) - ease(0.157, 0.179, t)) + 0.41 * cheer;
-    model.poseRider(rider, crank, look, cheer);
+    const travel = reduced ? 0 : ride * tau * (42 / 22) * model.wheelRadius;
+    model.peloton(pack, crank, wheel, phase, portrait, reduced, yaw, plan.campus, travel, plan.turn);
+    model.route(outdoor, travel, yaw, reduced ? 0 : distance, pack, plan.campus, plan.turn);
+    const look = reduced ? 0.23 : 0.065 + 0.56 * plan.check + 0.41 * cheer;
+    model.poseRider(rider, crank, look, cheer, plan.mount, plan.check);
     model.moveChain(crank);
     model.showCables(t < 0.267);
 
@@ -288,7 +327,10 @@ Pacific.createMotion = function (stage, model, studio) {
     const lightX = Math.round((cx * 1000) / w) / 10 + "%";
     if (stage.style.getPropertyValue("--spot-x") !== lightX) stage.style.setProperty("--spot-x", lightX);
     studio.render(stage, px, cx, cy, t > 0.49);
-    ground(w, h, px, 1 - ease(0.29, 0.42, t), 1 - fold);
+    width = w;
+    height = h;
+    ground(px, 1 - ease(0.29, 0.42, t), 1 - fold);
+    return plan;
   }
 
   // Fit the visible silhouette. An axis-aligned box overestimates the height of a
@@ -339,5 +381,5 @@ Pacific.createMotion = function (stage, model, studio) {
     const px = orbit.zoom * Math.min((0.81 * w) / box.width, (0.76 * h) / box.height, sizeLimit);
     studio.render(host, px, w / 2 - box.x * px, h / 2 + box.y * px);
   }
-  return { layout, render, detail };
+  return { layout, render, detail, projectPoint };
 };
