@@ -1,0 +1,209 @@
+#journey {
+  height: 900vh;
+}
+#highlands {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background: #64846b;
+  opacity: 0;
+}
+.mountains {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, transparent 45%, #1f241523 72%, #242917b0 100%),
+    url("../assets/highlands.webp") var(--view, 10%) center/cover no-repeat;
+}
+#rideCaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 7vh 5% 3.5vh;
+  background: linear-gradient(transparent, #11191b9c);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  pointer-events: none;
+  opacity: 0;
+  color: #fff;
+  text-shadow: 0 1px 6px #111a;
+}
+#rideCaption > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font:
+    700 12px/1.2 "Consolas",
+    monospace;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+#rideCaption .icon {
+  width: 32px;
+  height: 26px;
+  color: #ffbd56;
+}
+#rideCaption .ride-profile {
+  width: clamp(112px, 12vw, 192px);
+  margin-left: 12px;
+}
+#rideCaption a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  pointer-events: auto;
+  font-size: 14px;
+  font-weight: 600;
+  color: white;
+  padding: 6px 6px 6px 19px;
+  border: 1px solid #fff6;
+  border-radius: 99px;
+  background: #111d2438;
+  backdrop-filter: blur(10px);
+}
+#rideCaption a span {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  background: var(--gold);
+}
+#rideCaption a .icon {
+  width: 17px;
+  height: 17px;
+  transform: rotate(90deg);
+  color: #141a19;
+}
+#rideCaption a:hover {
+  background: #10191ad9;
+}
+#rideCaption[inert] a {
+  pointer-events: none;
+}
+#highlands::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 84%, #14181c33);
+}
+.asphalt {
+  display: none;
+}
+.software .asphalt {
+  display: block;
+  position: absolute;
+  inset: var(--verge, 70%) 0 0;
+  background: linear-gradient(#a08c69 0 4%, #ada18c 4% 6%, #6d665f 6%, #4e4945 100%);
+  border-top: 6px solid #857839;
+}
+.asphalt::after {
+  position: absolute;
+  content: "";
+  inset: 12% 0 auto;
+  height: 3px;
+  background: repeating-linear-gradient(to right, #eee3c5 0 170px, transparent 170px 390px) var(--roll) 0;
+}
+@media (max-width: 760px) {
+  #rideCaption > div {
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    gap: 5px;
+  }
+  #rideCaption .icon {
+    width: 22px;
+  }
+  #rideCaption .ride-profile {
+    display: none;
+  }
+  #rideCaption a {
+    font-size: 12px;
+    gap: 5px;
+    padding: 4px 4px 4px 10px;
+  }
+  #rideCaption a span {
+    width: 24px;
+    height: 24px;
+  }
+  #rideCaption a .icon {
+    width: 14px;
+    height: 14px;
+  }
+  #rideCaption a span {
+    margin-left: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #journey {
+    height: 430vh;
+  }
+}
+
+/* Extend the same mountain panorama under the navigation, preserving stage coordinates. */
+.pin.overlook {
+  overflow: visible;
+  clip-path: inset(calc(-1 * var(--nav-height)) 0 0);
+}
+#highlands {
+  top: calc(-1 * var(--nav-height));
+}
+.pin.overlook #stage::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  inset: calc(-1 * var(--nav-height)) 0 auto;
+  opacity: var(--daylight);
+  height: clamp(130px, 23vh, 280px);
+  background: linear-gradient(180deg, #061723b8, #10273972 41%, transparent);
+}
+header.on-trail {
+  color: #fff;
+  background: transparent;
+  backdrop-filter: none;
+  border-color: transparent;
+  text-shadow: 0 1px 6px #09182155;
+}
+header.on-trail .brand path[fill] {
+  fill: #ffc35e;
+}
+header.on-trail :is(#theme, #menuToggle) {
+  border-color: #ffffff85;
+  color: white;
+}
+header.on-trail .utilities button:hover {
+  color: #ffcc71;
+}
+@media (min-width: 881px) {
+  header.on-trail #navigation {
+    color: #fffffff0;
+  }
+  header.on-trail #navigation a:is([aria-current], :hover) {
+    color: white;
+  }
+  header.on-trail #navigation a::after {
+    bottom: 10px;
+    height: 2px;
+    background: #ffbc51;
+  }
+}
+@media (max-width: 880px) {
+  header.on-trail #navigation {
+    color: var(--ink);
+    text-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  header {
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
+  }
+}

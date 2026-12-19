@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pacific MTB — Anatomi Hardtail 3D</title>
+    <link rel="icon" href="assets/trail.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/trail.css" />
+    <link rel="stylesheet" href="css/route.css" />
+    <link rel="stylesheet" href="css/catalog.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.6 1.6m10.8 10.8L19 19M5 19l1.6-1.6M17.4 6.6 19 5" />
+      </symbol>
+      <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20.8 14.8A9.3 9.3 0 019.2 3.2a9.3 9.3 0 1011.6 11.6Z" />
+      </symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24">
+        <path d="M12 6C8 3 6 3 2 4v15c4-1 6-1 10 2 4-3 6-3 10-2V4c-4-1-6-1-10 2v15" />
+      </symbol>
+      <symbol id="icon-grid" viewBox="0 0 24 24">
+        <rect x="3" y="3" width="7" height="7" rx="1.3" />
+        <rect x="14" y="3" width="7" height="7" rx="1.3" />
+        <rect x="3" y="14" width="7" height="7" rx="1.3" />
+        <rect x="14" y="14" width="7" height="7" rx="1.3" />
+      </symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1" /></symbol>
+      <symbol id="icon-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="7.4" />
+        <path d="m16 16 5 5" />
+      </symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+      <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24">
+        <path d="M4 4v6h6M4 10a8.4 8.4 0 118 10.5A8.4 8.4 0 014 15" />
+      </symbol>
+      <symbol id="icon-full" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5" /></symbol>
+      <symbol id="icon-orbit" viewBox="0 0 24 24">
+        <path d="M8 17c-3.7-.8-6-2.7-6-5 0-3 4.5-5.5 10-5.5S22 9 22 12c0 2.8-4 5-9 5.5m3.5-3.5L13 17.5l3.5 3" />
+      </symbol>
+      <symbol id="icon-mountain" viewBox="0 0 36 24">
+        <path d="M1 21 13 3l12 18H1Zm18-10 5-7 11 17h-6M8 11l4 2 3-3 5 4" />
+      </symbol>
+      <symbol id="icon-cube" viewBox="0 0 24 24">
+        <path d="m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10" />
+      </symbol>
+    </svg>
+    <header>
+      <a class="brand" href="#home" aria-label="Pacific MTB, beranda">
+        <svg viewBox="0 0 770 100" aria-hidden="true" fill="currentColor" fill-rule="evenodd">
+          <g transform="matrix(1 0 -.23 1 23 0)">
+            <path fill="var(--accent)" d="M0 0H18V100H0ZM34 0H61V100H34ZM77 0H115V100H77Z" />
+            <g transform="translate(144 0)" id="brandName"></g>
+          </g>
+        </svg>
+      </a>
+      <nav id="navigation" aria-label="Navigasi utama">
+        <a href="#home" aria-current="location">Beranda</a>
+        <a href="#ride">Perjalanan</a>
+        <a href="#anatomy">Anatomi</a>
+        <a href="#components">Komponen</a>
+        <a href="#gallery">Galeri</a>
+      </nav>
+      <div class="utilities">
+        <button id="guideOpen" aria-label="Panduan" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#icon-book" /></svg>
+          <span>Panduan</span>
+        </button>
+        <button aria-label="Ganti tema" id="theme" title="Ganti tema">
+          <svg class="icon" aria-hidden="true">
+            <use class="light" href="#icon-moon" />
+            <use class="dark" href="#icon-sun" />
+          </svg>
+        </button>
+        <button id="menuToggle" aria-expanded="false" aria-controls="navigation" aria-label="Menu navigasi">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M2 6h20M2 12h20M2 18h20" />
+            <use href="#icon-close" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <div id="home"></div>
+    <div id="journey">
+      <main class="pin" id="pin">
+        <div
+          aria-label="Model sepeda 3D. Geser untuk memutar, gulir untuk bersepeda di pegunungan lalu memisahkan komponen."
+          tabindex="0"
+          id="stage"
+        >
+          <div id="landscape" aria-hidden="true"><span></span></div>
+          <div id="highlands" aria-hidden="true">
+            <div class="mountains"></div>
+            <div class="asphalt"></div>
+          </div>
+          <div id="ground" aria-hidden="true"></div>
+          <div id="labels"></div>
+        </div>
+        <div id="heroCopy">
+          <div class="eyebrow">
+            <svg class="icon" aria-hidden="true"><use href="#icon-mountain" /></svg>
+            Mountain bike
+          </div>
+          <h1>
+            Pacific
+            <br />
+            <em>Hardtail</em>
+          </h1>
+          <p>Jelajahi 20 komponen MTB dalam 3D, dari tapak ban hingga tiap mata rantai.</p>
+          <div class="paint-row">
+            <div class="finishes" role="group" aria-label="Warna sepeda"></div>
+            <span id="finishName" aria-live="polite"></span>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="#anatomy">
+              Jelajahi anatomi
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow" /></svg>
+            </a>
+            <button class="btn" id="pedal" aria-pressed="false">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d="M3 1L15 8L3 15Z" />
+                <path d="M3 2H7V14H3ZM10 2H14V14H10Z" />
+              </svg>
+              <span>Kayuh</span>
+            </button>
+          </div>
+        </div>
+        <div class="meta mono">
+          <svg class="icon" aria-hidden="true"><use href="#icon-cube" /></svg>
+          <span id="fallbackNote">3D Interaktif</span>
+        </div>
+        <div id="rideCaption" inert>
+          <div>
+            <svg class="icon" aria-hidden="true"><use href="#icon-mountain" /></svg>
+            <span>02 / Perjalanan</span>
+            <svg
+              class="ride-profile"
+              aria-hidden="true"
+              viewBox="0 0 184 38"
+              fill="none"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <defs>
+                <path
+                  id="profileShape"
+                  d="M3 31 16 28 24 29 40 21 45 23 58 14 67 20 73 19 80 24 92 20 97 15 103 16 119 6 133 18 141 16 155 23 163 22 181 30"
+                />
+              </defs>
+              <use href="#profileShape" stroke="#ffffff80" />
+              <clipPath id="ridden"><rect id="routeMask" width="0" height="38" /></clipPath>
+              <use href="#profileShape" clip-path="url(#ridden)" stroke="#ffbf57" />
+              <circle id="routeDot" r="3.8" fill="#ffbf57" stroke="#252521" />
+            </svg>
+          </div>
+          <a href="#anatomy">
+            Lanjut ke anatomi
+            <span aria-hidden="true">
+              <svg class="icon"><use href="#icon-arrow" /></svg>
+            </span>
+          </a>
+        </div>
+        <div class="anatomyhead" id="anatomyHead">
+          <div>
+            <div class="eyebrow">03 / Anatomi</div>
+            <h2>
+              Anatomi
+              <em>MTB.</em>
+            </h2>
+          </div>
+          <p>Ketuk komponen untuk memutarnya dalam 3D. Pilih label untuk membaca fungsinya.</p>
+        </div>
+        <div class="hint" id="hint">
+          <svg class="icon" aria-hidden="true"><use href="#icon-orbit" /></svg>
+          Geser untuk memutar
+        </div>
+        <div class="bottom" id="bottom">
+          <a href="#ride" class="scroll-cue">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 30">
+              <rect x="4" y="2" width="16" height="26" rx="8" />
+              <path d="M12 8v5" />
+            </svg>
+            Gulir untuk bersepeda
+          </a>
+          <div class="views" role="group" aria-label="Sudut pandang">
+            <button data-view="angle" title="Perspektif" aria-label="Perspektif" aria-pressed="true">
+              <img src="assets/gallery/angle.webp" alt="" />
+            </button>
+            <button data-view="side" title="Samping" aria-label="Samping" aria-pressed="false">
+              <img src="assets/gallery/side.webp" alt="" />
+            </button>
+            <button data-view="nose" title="Depan" aria-label="Depan" aria-pressed="false">
+              <img src="assets/gallery/nose.webp" alt="" />
+            </button>
+            <button
+              data-view="back"
+              title="Tiga perempat belakang"
+              aria-label="Tiga perempat belakang"
+              aria-pressed="false"
+            >
+              <img src="assets/gallery/back.webp" alt="" />
+            </button>
+          </div>
+          <div class="viewer-controls" id="controls">
+            <button aria-label="Putar 3D" title="Putar 60 derajat" class="circle" id="meshOpen">
+              <svg class="icon" aria-hidden="true"><use href="#icon-orbit" /></svg>
+            </button>
+            <button aria-label="Perkecil model" title="Perkecil" class="circle" id="less">&#8722;</button>
+            <button aria-label="Perbesar model" title="Perbesar" class="circle" id="more">+</button>
+            <button aria-label="Reset tampilan" title="Reset tampilan" class="circle" id="reset">
+              <svg class="icon" aria-hidden="true"><use href="#icon-reset" /></svg>
+            </button>
+            <button aria-label="Layar penuh" title="Layar penuh" class="circle" id="full">
+              <svg class="icon" aria-hidden="true"><use href="#icon-full" /></svg>
+            </button>
+          </div>
+        </div>
+        <div class="anatomyfoot" id="anatomyFoot">
+          <span class="mono">
+            20 BAGIAN /
+            <span id="percent">0</span>
+            %
+          </span>
+          <div class="anatomy-tools">
+            <button id="assemble" class="mini" title="Satukan kembali">↖ Utuh</button>
+            <button id="orbitReset" class="mini" title="Reset sudut pandang">↺ Sudut</button>
+            <button id="labelsToggle" class="mini" aria-pressed="true">Label</button>
+          </div>
+          <a href="#components">Kenali komponen →</a>
+        </div>
+        <div id="progress"></div>
+      </main>
+    </div>
+    <section class="section" id="components" aria-labelledby="catalogTitle">
+      <div class="sectionhead">
+        <div>
+          <div class="eyebrow">04 / Komponen</div>
+          <h2 id="catalogTitle">
+            Kenali
+            <em>komponen.</em>
+          </h2>
+        </div>
+        <label class="part-search">
+          <svg class="icon" aria-hidden="true"><use href="#icon-search" /></svg>
+          <input
+            type="search"
+            id="partSearch"
+            aria-label="Cari komponen"
+            placeholder="Cari komponen..."
+            autocomplete="off"
+          />
+        </label>
+      </div>
+      <div class="catalog-tools">
+        <div class="filter" id="filter" role="group" aria-label="Kategori komponen"></div>
+        <div class="layout-tools">
+          <span id="resultCount" aria-live="polite"></span>
+          <div id="columns" role="group" aria-label="Jumlah kolom grid">
+            <button id="fewerCols" aria-label="Kurangi kolom" title="Kurangi kolom">−</button>
+            <output id="gridSize" aria-live="polite"></output>
+            <button id="moreCols" aria-label="Tambah kolom" title="Tambah kolom">+</button>
+          </div>
+          <div class="view-switch" role="group" aria-label="Tampilan komponen">
+            <button data-layout="grid" aria-label="Tampilan grid" title="Grid">
+              <svg class="icon" aria-hidden="true"><use href="#icon-grid" /></svg>
+            </button>
+            <button data-layout="list" aria-label="Tampilan daftar" title="Daftar">
+              <svg class="icon" aria-hidden="true"><use href="#icon-list" /></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div aria-label="Pilih komponen" role="group" class="component-list" id="cards"></div>
+      <div id="emptyParts" hidden>
+        <p>Komponen tidak ditemukan.</p>
+        <button class="btn" id="resetSearch">Tampilkan semua</button>
+      </div>
+      <template id="partTemplate">
+        <button class="partcard" aria-haspopup="dialog" aria-controls="partSheet">
+          <span class="num" aria-hidden="true"></span>
+          <img alt="" loading="lazy" width="1280" height="960" />
+          <span class="part-desc">
+            <span class="part-category"></span>
+            <span class="part-name"></span>
+          </span>
+          <span class="part-function"></span>
+          <span class="part-arrow">
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow" /></svg>
+          </span>
+        </button>
+      </template>
+    </section>
+    <dialog id="partSheet" aria-labelledby="inspectTitle">
+      <div class="sheet-top">
+        <button class="circle" id="sheetPrev" aria-label="Komponen sebelumnya">
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow" /></svg>
+        </button>
+        <span class="mono" id="inspectNumber">01 / 20</span>
+        <button class="circle" id="sheetNext" aria-label="Komponen berikutnya">
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow" /></svg>
+        </button>
+        <button id="sheetClose" class="circle" aria-label="Tutup detail" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+        </button>
+      </div>
+      <div class="explorer">
+        <div class="inspect">
+          <div class="inspect-top">
+            <div class="preview-modes">
+              <button id="showModel" aria-pressed="true">Model 3D</button>
+              <button id="showImage" aria-pressed="false">Gambar</button>
+            </div>
+          </div>
+          <div class="detail-render">
+            <canvas id="preview" tabindex="0" aria-label="Geser untuk memutar komponen 3D"></canvas>
+            <img hidden alt="Detail komponen" id="detailImage" />
+          </div>
+          <div class="inspect-controls">
+            <button class="btn" id="meshPart">
+              <svg class="icon" aria-hidden="true"><use href="#icon-full" /></svg>
+              Perluas 3D
+            </button>
+            <div>
+              <button aria-label="Perkecil" class="circle" id="inspectMinus">−</button>
+              <button aria-label="Perbesar" class="circle" id="inspectPlus">+</button>
+              <button aria-label="Reset" class="circle" id="inspectReset">↺</button>
+            </div>
+          </div>
+        </div>
+        <div class="inspect-info">
+          <div class="eyebrow"><span id="inspectCategory"></span></div>
+          <h3 id="inspectTitle"></h3>
+          <p id="inspectSummary"></p>
+          <div class="info-rule"></div>
+          <h4>Fungsi</h4>
+          <p id="inspectFunction"></p>
+          <h4>Detail model</h4>
+          <p id="inspectNote"></p>
+          <button class="btn primary" id="inspectLocate">Lihat posisi pada anatomi ↑</button>
+        </div>
+      </div>
+    </dialog>
+    <section class="section" id="gallery" aria-labelledby="galleryTitle">
+      <div class="gallery-copy">
+        <div class="eyebrow">05 / Galeri</div>
+        <h2 id="galleryTitle">
+          Lebih
+          <em>dekat.</em>
+        </h2>
+        <div id="shots" role="group" aria-label="Pilih detail sepeda">
+          <button data-image="frame" data-part="frame" aria-pressed="true">Rangka hardtail</button>
+          <button data-image="drive" data-part="chain" aria-pressed="false">Sistem penggerak</button>
+          <button data-image="front" data-part="front" aria-pressed="false">Ban &amp; suspensi</button>
+          <button data-image="cockpit" data-part="cockpit" aria-pressed="false">Setang &amp; kontrol</button>
+          <button data-image="seat" data-part="seat" aria-pressed="false">Sadel &amp; rel</button>
+        </div>
+      </div>
+      <figure class="gallery-figure">
+        <div class="gallery-image">
+          <img
+            id="shot"
+            width="1600"
+            height="1000"
+            src="assets/gallery/frame.webp"
+            loading="lazy"
+            alt="Rangka hardtail"
+          />
+        </div>
+        <figcaption>
+          <button class="btn" id="viewShot">
+            <svg class="icon" aria-hidden="true"><use href="#icon-cube" /></svg>
+            <span>Lihat rangka dalam 3D</span>
+          </button>
+          <div class="shot-controls">
+            <span id="shotCount" class="mono" aria-live="polite">01 / 05</span>
+            <button class="circle" id="shotPrev" aria-label="Gambar sebelumnya">
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow" /></svg>
+            </button>
+            <button class="circle" id="shotNext" aria-label="Gambar berikutnya">
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow" /></svg>
+            </button>
+          </div>
+        </figcaption>
+      </figure>
+    </section>
+    <footer>
+      <span>PACIFIC / MTB Hardtail</span>
+      <a href="#home">Kembali ke atas &#8593;</a>
+    </footer>
+
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <form method="dialog">
+        <button aria-label="Tutup panduan" class="circle" autofocus>
+          <svg class="icon" aria-hidden="true"><use href="#icon-close" /></svg>
+        </button>
+      </form>
+      <div class="eyebrow">Panduan</div>
+      <h2 id="guideTitle">Jelajahi sepeda</h2>
+      <dl>
+        <dt>Pilih warna sepeda</dt>
+        <dd>
+          Ketuk bulatan warna di beranda atau saat membuka rangka dan fork. Warna yang dipilih juga tampil di
+          galeri.
+        </dd>
+        <dt>Atur sudut pandang</dt>
+        <dd>
+          Geser sepeda atau pilih salah satu dari empat gambar di bawahnya. Gunakan tombol + dan &#8722; untuk
+          mengatur ukuran.
+        </dd>
+        <dt>Bersepeda di pegunungan</dt>
+        <dd>
+          Pilih Perjalanan atau gulir dari beranda. Kamera mendekati rangka, melebar untuk mengikuti rombongan,
+          lalu kembali ke MTB sebelum masuk ke Anatomi. Gulir ke atas untuk mengulang perjalanan.
+        </dd>
+        <dt>Ikuti gerakan rantai</dt>
+        <dd>Pilih Kayuh untuk menggerakkan roda dan pedal. Pilih Jeda untuk mengamati posisi rantai.</dd>
+        <dt>Lihat tiap komponen</dt>
+        <dd>
+          Gulir ke bawah untuk memisahkan komponen. Ketuk komponen lalu pilih Putar 360° untuk melihat semua
+          sisinya. Ketuk label untuk membaca fungsinya.
+        </dd>
+        <dt>Atur tampilan komponen</dt>
+        <dd>
+          Cari nama komponen atau pilih kategori. Gunakan tombol − dan + untuk mengatur jumlah kolom, atau pilih
+          tampilan daftar. Ketuk kartu untuk melihat model 3D dan fungsinya.
+        </dd>
+        <dt>Gunakan keyboard</dt>
+        <dd>
+          Tekan Tab sampai model terpilih, lalu gunakan tombol panah untuk memutar. Tekan Esc untuk menutup
+          tampilan detail.
+        </dd>
+      </dl>
+    </dialog>
+    <dialog aria-labelledby="meshTitle" id="meshDialog">
+      <div class="meshbar">
+        <button id="prevPart" class="circle" aria-label="Komponen sebelumnya">&#8592;</button>
+        <h3 id="meshTitle"></h3>
+        <button id="nextPart" class="circle" aria-label="Komponen berikutnya">&#8594;</button>
+        <button id="meshClose" class="btn">Tutup &#215;</button>
+      </div>
+      <div id="detailStage" tabindex="0" aria-label="Geser untuk memutar komponen"></div>
+      <div class="meshbar">
+        <button class="btn" id="partSpin" aria-pressed="false" aria-label="Putar komponen otomatis">
+          <svg class="icon" aria-hidden="true"><use href="#icon-orbit" /></svg>
+          <span>Putar 360&#176;</span>
+        </button>
+        <span class="mono" id="partHint">Geser untuk memutar</span>
+        <div class="finishes" id="partFinishes" role="group" aria-label="Warna sepeda"></div>
+        <button id="partMinus" class="circle" aria-label="Perkecil komponen">&#8722;</button>
+        <button id="partPlus" class="circle" aria-label="Perbesar komponen">+</button>
+        <button id="partReset" class="circle" aria-label="Reset sudut komponen">&#8634;</button>
+      </div>
+    </dialog>
+    <!-- Urutan pemuatan: Three.js, data komponen, geometri, renderer, animasi dan kontrol. -->
+    <script defer src="js/vendor/three.js"></script>
+    <script defer src="js/parts.js"></script>
+    <script defer src="js/model/graphics.js"></script>
+    <script defer src="js/model/geometry.js"></script>
+    <script defer src="js/model/wheels.js"></script>
+    <script defer src="js/model/cockpit.js"></script>
+    <script defer src="js/model/saddle.js"></script>
+    <script defer src="js/model/frame.js"></script>
+    <script defer src="js/model/drive.js"></script>
+    <script defer src="js/model/accessories.js"></script>
+    <script defer src="assets/portrait.js"></script>
+    <script defer src="js/model/kit.js"></script>
+    <script defer src="js/model/rider.js"></script>
+    <script defer src="js/model/peloton.js"></script>
+    <script defer src="js/verge.js"></script>
+    <script defer src="js/route.js"></script>
+    <script defer src="js/software.js"></script>
+    <script defer src="js/studio.js"></script>
+    <script defer src="js/motion.js"></script>
+    <script defer src="js/finish.js"></script>
+    <script defer src="js/tour.js"></script>
+    <script defer src="js/catalog.js"></script>
+    <script defer src="js/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,579 @@
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    400 15px/1.6 "Segoe UI",
+    Arial,
+    sans-serif;
+}
+button,
+a {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  text-decoration: none;
+}
+button:focus-visible,
+a:focus-visible,
+canvas:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+header {
+  height: 68px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  align-items: center;
+  padding: 0 5vw;
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+}
+.circle {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  line-height: 1;
+}
+.eyebrow,
+.mono {
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.eyebrow {
+  color: var(--accent);
+}
+#journey {
+  height: 385vh;
+  position: relative;
+}
+.pin {
+  position: sticky;
+  top: 68px;
+  height: calc(100dvh - 68px);
+  min-height: 440px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--bg);
+}
+#stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  touch-action: pan-y;
+  cursor: grab;
+}
+#stage:active {
+  cursor: grabbing;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 em,
+h2 em {
+  font-style: normal;
+  color: var(--accent);
+}
+.btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  padding: 12px 16px;
+  border-radius: 5px;
+  display: inline-flex;
+  gap: 16px;
+  align-items: center;
+}
+.btn:hover {
+  border-color: var(--accent);
+}
+.anatomyhead {
+  position: absolute;
+  left: 5vw;
+  right: 5vw;
+  top: 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.anatomyhead h2 {
+  font-weight: 700;
+  font-size: clamp(30px, 4vw, 56px);
+  letter-spacing: -0.06em;
+  line-height: 1.1;
+}
+.anatomyhead p {
+  max-width: 240px;
+  font-size: 13px;
+  color: var(--muted);
+}
+#labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  opacity: 0;
+}
+.partlabel {
+  position: absolute;
+  transform: translateX(-50%);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 30px;
+  padding: 5px 10px;
+  font: 10px/1.3 monospace;
+  white-space: nowrap;
+  pointer-events: auto;
+  box-shadow: 0 3px 15px #0000000b;
+}
+.partlabel:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#progress {
+  position: absolute;
+  height: 2px;
+  background: var(--accent);
+  left: 0;
+  bottom: 0;
+  z-index: 7;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.anatomyfoot {
+  position: absolute;
+  bottom: 18px;
+  left: 5vw;
+  right: 5vw;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+}
+.anatomyfoot a {
+  pointer-events: auto;
+  font-size: 13px;
+  color: var(--accent);
+}
+.section {
+  padding: 90px 5vw;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 68px;
+}
+.section h2 {
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  font-size: clamp(35px, 5vw, 64px);
+  line-height: 1.1;
+  margin: 8px 0 22px;
+}
+footer {
+  padding: 30px 5vw;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 12px;
+}
+#stage:fullscreen {
+  background: var(--bg);
+}
+@media (max-width: 760px) {
+  header {
+    height: 58px;
+    padding: 0 5vw;
+  }
+  .pin {
+    top: 58px;
+    height: calc(100dvh - 58px);
+  }
+  .btn {
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+  .anatomyhead {
+    top: 18px;
+  }
+  .anatomyhead p {
+    display: none;
+  }
+  .partlabel {
+    font-size: 9px;
+    padding: 4px 6px;
+  }
+  .section {
+    padding: 55px 5vw;
+    scroll-margin-top: 58px;
+  }
+
+  .anatomyfoot {
+    bottom: 13px;
+    font-size: 11px;
+  }
+  footer {
+    gap: 20px;
+  }
+  .circle {
+    width: 33px;
+    height: 33px;
+  }
+}
+.partlabel.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#stage:fullscreen #labels {
+  display: none;
+}
+.btn {
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    transform 0.18s;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.circle:hover,
+.mini:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#stage .partlabel {
+  font-size: 10px;
+  letter-spacing: 0.015em;
+  border-radius: 4px;
+  padding: 5px 9px;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  box-shadow: 0 2px 9px #00000007;
+}
+#stage .partlabel:hover,
+#stage .partlabel.selected {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg);
+}
+#stage .partlabel:focus-visible {
+  outline-offset: 2px;
+}
+.anatomy-tools {
+  display: flex;
+  gap: 6px;
+  pointer-events: auto;
+}
+.mini {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 5px 10px;
+  font: 11px monospace;
+  color: var(--muted);
+}
+.mini[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.anatomyfoot {
+  bottom: 12px;
+}
+.anatomyfoot .mono {
+  font-size: 10px;
+}
+#progress {
+  height: 3px;
+}
+@media (max-width: 760px) {
+  #stage .partlabel {
+    font-size: 8px;
+    padding: 3px 5px;
+    max-width: 87px;
+  }
+  .anatomyfoot {
+    bottom: 9px;
+    gap: 6px;
+  }
+  .anatomyfoot .mono {
+    font-size: 8px;
+    letter-spacing: 0.05em;
+  }
+  .anatomyfoot a {
+    font-size: 10px;
+  }
+  .mini {
+    padding: 4px 5px;
+    font-size: 9px;
+  }
+  .anatomy-tools {
+    gap: 3px;
+  }
+}
+@media (max-width: 390px) {
+  .anatomyfoot a {
+    max-width: 65px;
+    line-height: 1.2;
+  }
+  .mini {
+    font-size: 8px;
+  }
+  #stage .partlabel {
+    font-size: 7px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .partcard {
+    transition: none;
+  }
+}
+#stage .label-short {
+  display: none;
+}
+@media (max-width: 760px) {
+  #stage .partlabel .label-name {
+    display: none;
+  }
+  #stage .partlabel .label-short {
+    display: inline;
+  }
+  #stage .partlabel {
+    max-width: 92px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  #stage .partlabel {
+    font-size: 7px;
+    max-width: 78px;
+  }
+}
+
+/* 3D stage and projected contact shadows */
+#stage canvas,
+#ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#ground i {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: radial-gradient(ellipse closest-side, #181713 0%, #201e197a 38%, transparent 100%);
+}
+[data-theme="dark"] #ground i {
+  background: radial-gradient(ellipse closest-side, #000 0%, #000a 38%, transparent 100%);
+}
+[hidden] {
+  display: none !important;
+}
+#labels[inert] button {
+  pointer-events: none;
+}
+#stage:focus-visible,
+#detailStage:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -3px;
+}
+#stage:fullscreen {
+  touch-action: none;
+}
+
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+#meshDialog {
+  color: var(--ink);
+  background: radial-gradient(ellipse, var(--panel), var(--bg) 75%);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0;
+  width: min(94vw, 1150px);
+  height: min(88dvh, 870px);
+}
+#meshDialog[open] {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+#meshDialog::backdrop {
+  background: #0e1011a6;
+  backdrop-filter: blur(6px);
+}
+.meshbar {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.meshbar:first-child {
+  border-bottom: 1px solid var(--line);
+}
+.meshbar:last-child {
+  border-top: 1px solid var(--line);
+}
+.meshbar span {
+  margin-right: auto;
+}
+#meshTitle {
+  font-size: clamp(15px, 2.3vw, 24px);
+  letter-spacing: -0.04em;
+  margin: 0;
+  font-weight: 500;
+}
+#meshClose {
+  margin-left: auto;
+  padding: 8px 12px;
+}
+#detailStage {
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  cursor: grab;
+}
+#detailStage:active {
+  cursor: grabbing;
+}
+@media (max-width: 760px) {
+  .meshbar {
+    padding: 9px;
+    gap: 5px;
+  }
+  .meshbar .mono {
+    font-size: 9px;
+  }
+  .meshbar button {
+    flex-shrink: 0;
+  }
+  #stage .partlabel {
+    padding: 4px 3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  #journey {
+    height: 210vh;
+  }
+}
+
+.preview-modes {
+  display: flex;
+  gap: 12px;
+}
+.preview-modes button {
+  background: none;
+  color: var(--muted);
+  border: 0;
+  border-bottom: 1px solid transparent;
+  font: 11px monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 0;
+}
+.preview-modes button[aria-pressed="true"] {
+  color: var(--accent);
+  border-bottom-color: currentColor;
+}
+.detail-render {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+#preview {
+  cursor: grab;
+  touch-action: pan-y;
+}
+#preview:active {
+  cursor: grabbing;
+}
+@media (max-width: 760px) {
+  .preview-modes button {
+    font-size: 10px;
+  }
+}
+@media (max-height: 700px) and (min-width: 761px) {
+  .anatomyhead {
+    top: 9px;
+  }
+  .anatomyhead h2 {
+    font-size: 32px;
+  }
+  .anatomyhead p {
+    font-size: 11px;
+    max-width: 320px;
+  }
+  #stage .partlabel {
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+}
+@media (max-height: 530px) {
+  .pin {
+    height: calc(100dvh - 68px);
+    min-height: 255px;
+  }
+  .anatomyhead p {
+    display: none;
+  }
+  .anatomyhead {
+    top: 6px;
+  }
+  .anatomyhead .eyebrow {
+    display: none;
+  }
+  .anatomyhead h2 {
+    font-size: 24px;
+  }
+  .anatomyfoot {
+    bottom: 4px;
+  }
+  #stage .partlabel {
+    font-size: 8px;
+    padding: 1px 3px;
+  }
+  #stage .partlabel .label-name {
+    display: none;
+  }
+  #stage .partlabel .label-short {
+    display: inline;
+  }
+}
+
+@media (max-height: 530px) and (max-width: 760px) {
+  .pin {
+    height: calc(100dvh - 58px);
+  }
+}
